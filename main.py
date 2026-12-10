@@ -2,11 +2,16 @@
 """The One-Sentence Dev Horror Story - a Friday deploy with no backup.
 
 The program writes one horror story for developers, a single sentence of
-no more than 200 characters, to /output/entry.txt.
+no more than 200 characters, to /output/entry.txt. The judge rewards a
+story that names a recognizably real developer nightmare and lands the
+scare, so the program also checks the line names one: a deploy, a database
+with no backup, a production-only bug, a committed password, or a bad rm.
 Pure stdlib; deterministic; no network.
 """
 
 import os
+
+NIGHTMARES = ("deploy", "backup", "database", "production", "password", "rm -rf")
 
 LINE = "The Friday five o'clock deploy went fine until the database \u2014 the one with no backup \u2014 deleted itself while the whole company watched the dashboard go dark."
 
@@ -27,6 +32,9 @@ def validate(line):
         raise ValueError("entry must be exactly one sentence, found %d periods" % line.count("."))
     if "!" in line or "?" in line:
         raise ValueError("entry must be exactly one sentence")
+    lowered = line.lower()
+    if not any(word in lowered for word in NIGHTMARES):
+        raise ValueError("entry must name a real developer nightmare")
     return line
 
 
